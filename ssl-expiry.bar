@@ -1,0 +1,250 @@
+<bar protocol-version="0" version="1.0.0" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
+     category="developer" description="SSL certificate expiry monitor for your menu bar: add up to 8 domains, see the soonest expiry at a glance (SSL ✓ when all healthy, SSL 12d when one is due within 30 days, red alert within 7 days). The panel lists each domain's expiry date, days left and issuer, checked daily through the free public asicordx.com developer API from a Frankfurt node (no key, no account). Your domain list is stored only on this machine. Ships with four example domains you can delete. SSL 证书到期看板：菜单栏一眼看最多 8 个域名里最快到期的证书（全部正常显示 SSL ✓，30 天内到期显示剩余天数，7 天内标红提醒）。面板列出每个域名的到期日、剩余天数和颁发者，每天通过 asicordx.com 免费公开 API 由法兰克福节点检测，不用 Key 不用账号；域名列表只存在本机。自带 4 个示例域名，可删除换成自己的。"
+     license="MIT" refresh="24h" material="glass"
+     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEY3NjZFIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwIDEzYzAgNS0zLjUgNy41LTcuNjYgOC45NWExIDEgMCAwIDEtLjY3LS4wMUM3LjUgMjAuNSA0IDE4IDQgMTNWNmExIDEgMCAwIDEgMS0xYzIgMCA0LjUtMS4yIDYuMjQtMi43MmExLjE3IDEuMTcgMCAwIDEgMS41MiAwQzE0LjUxIDMuODEgMTcgNSAxOSA1YTEgMSAwIDAgMSAxIDF6Ii8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg==">
+  <permissions>
+    <network origin="https://asicordx.com" />
+  </permissions>
+  <docs><![CDATA[SSL Expiry · SSL 证书到期 — never let a certificate lapse unnoticed.
+
+The menu bar shows "SSL ✓" while every certificate has more than 30 days
+left. Once the soonest expiry is within 30 days it switches to the days
+left, e.g. "SSL 12d", and within 7 days it raises a tray warning. The
+panel lists each domain with its expiry date, days left and issuer,
+sorted by urgency: amber within 30 days, red within 7 days.
+
+Checks run once a day through the free public asicordx.com developer API
+(GET /api/dev/ssl), measured from a Frankfurt node. No key, no account.
+Tap 刷新 to check now.
+
+Add your own domains in the panel (up to 8). The list is stored only in
+this dashboard's local storage and never uploaded. The four example
+domains ship as samples — delete them and add yours.
+
+Notes:
+- The check reads the certificate served on port 443 from Frankfurt, so
+  it sees the public-facing (CDN edge) certificate, not your origin's.
+- The public API is rate-limited; 8 domains once a day is far inside the
+  free quota.]]></docs>
+  <script apis="match-media localStorage"><![CDATA[
+// SSL Expiry · SSL 证书到期 for Metrix.Bar. MIT License.
+// Checks run through the free public asicordx.com SSL API
+// (GET /api/dev/ssl?host=...), measured from Frankfurt. Domain list is
+// local-only. No key, no account. Server IPs from the API are never shown.
+
+const h = (type, props, ...children) =>
+  ({type, props: props || {}, children: children.flat().filter(c => c != null && c !== false && c !== "")});
+
+const STORE_KEY = "ssl-expiry:v1";
+const API = "https://asicordx.com/api/dev/ssl?host=";
+const MAX_DOMAINS = 8;
+
+function uid() { return "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function sampleDomains() {
+  return [
+    {id: uid(), host: "asicordx.com", sample: true},
+    {id: uid(), host: "gj.asicordx.com", sample: true},
+    {id: uid(), host: "tool.asicordx.com", sample: true},
+    {id: uid(), host: "iflash.asicordx.com", sample: true},
+  ];
+}
+
+let store = null;
+function loadStore() {
+  if (store) return store;
+  try {
+    const data = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (data && Array.isArray(data.domains)) { store = data; return store; }
+  } catch {}
+  store = {domains: sampleDomains(), results: {}, checkedAt: null};
+  saveStore();
+  return store;
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+}
+
+let inFlight = false;
+let showForm = false;
+let form = {host: ""};
+let formError = "";
+
+function parseIssuer(dn) {
+  if (!dn) return "";
+  const org = /organizationName=([^,]+)/.exec(dn);
+  const cn = /commonName=([^,]+)/.exec(dn);
+  if (org && cn && org[1] !== cn[1]) return org[1] + " · " + cn[1];
+  return (org && org[1]) || (cn && cn[1]) || dn;
+}
+
+function fmtDate(raw) {
+  const d = new Date(raw);
+  if (isNaN(d)) return raw || "";
+  const pad = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+async function checkDomain(domain) {
+  try {
+    const resp = await fetch(API + encodeURIComponent(domain.host));
+    const data = await resp.json();
+    if (!resp.ok || typeof data.days_left !== "number") {
+      return {ok: false, error: data.error || ("HTTP " + resp.status)};
+    }
+    return {ok: true, days: data.days_left, notAfter: fmtDate(data.not_after),
+      issuer: parseIssuer(data.issuer), protocol: data.protocol || ""};
+  } catch (e) {
+    return {ok: false, error: String(e && e.message || e)};
+  }
+}
+
+async function run() {
+  if (inFlight) return;
+  inFlight = true;
+  const s = loadStore();
+  for (const domain of s.domains) {
+    s.results[domain.id] = await checkDomain(domain);
+    saveStore();
+    $metrix.invalidate();
+  }
+  s.checkedAt = Date.now();
+  saveStore();
+  inFlight = false;
+  $metrix.invalidate();
+}
+
+function normalizeHost(raw) {
+  let u = (raw || "").trim().toLowerCase();
+  if (!u) return null;
+  u = u.replace(/^https?:\/\//, "").split("/")[0].split(":")[0];
+  if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(u)) return null;
+  return u;
+}
+
+function addDomain() {
+  const s = loadStore();
+  const host = normalizeHost(form.host);
+  if (!host) { formError = "域名不对，填 example.com 这样的域名"; $metrix.invalidate(); return; }
+  if (s.domains.length >= MAX_DOMAINS) { formError = "最多 " + MAX_DOMAINS + " 个域名"; $metrix.invalidate(); return; }
+  if (s.domains.some(x => x.host === host)) { formError = "这个域名已经在列表里了"; $metrix.invalidate(); return; }
+  s.domains.push({id: uid(), host});
+  form = {host: ""};
+  formError = "";
+  showForm = false;
+  saveStore();
+  $metrix.invalidate();
+  void run();
+}
+
+function removeDomain(domain) {
+  const s = loadStore();
+  s.domains = s.domains.filter(x => x.id !== domain.id);
+  delete s.results[domain.id];
+  saveStore();
+  $metrix.invalidate();
+}
+
+function localTime(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, "0");
+  return pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+function level(days) {
+  if (days <= 7) return "red";
+  if (days <= 30) return "amber";
+  return "green";
+}
+const LEVEL_COLOR = {green: "#16A34A", amber: "#D97706", red: "#DC2626"};
+
+const text = (value, props) => h("Text", {fontSize: 12.5, ...props}, value);
+const caption = (value, props) => text(value, {fontSize: 11, textColor: "textMuted", ...props});
+const action = (label, onClick, color) =>
+  h("Text", {fontSize: 11, textColor: color || "accent", onClick}, label);
+
+function domainRow(domain) {
+  const r = loadStore().results[domain.id];
+  const dotColor = !r ? "#8E8E93" : !r.ok ? "#DC2626" : LEVEL_COLOR[level(r.days)];
+  const detail = !r ? "等待检测"
+    : r.ok ? ("到期 " + r.notAfter + (r.issuer ? " · " + r.issuer : "") + (r.protocol ? " · " + r.protocol : ""))
+    : ("检测失败" + (r.error ? " · " + r.error : ""));
+  const daysLabel = r && r.ok ? (r.days < 0 ? "已过期" : "剩 " + r.days + " 天") : null;
+  return h("Row", {key: domain.id, alignItems: "center", gap: 8, paddingY: 6, paddingX: 4,
+      radius: 6, fillWidth: true, hover: {background: "surfaceHover"}, tooltip: domain.host},
+    h("Box", {width: 8, height: 8, radius: 4, background: dotColor, shrink: 0}),
+    h("Column", {grow: 1, basis: 0, minWidth: 0, gap: 2},
+      h("Row", {alignItems: "center", gap: 5},
+        text(domain.host, {fontWeight: 600}),
+        domain.sample ? caption("示例") : null),
+      caption(detail)),
+    daysLabel ? text(daysLabel, {fontWeight: 600, fontFeatures: "tnum",
+      textColor: LEVEL_COLOR[level(r.days)]}) : null,
+    action("删除", () => removeDomain(domain), "textMuted"));
+}
+
+function addForm() {
+  return h("Column", {gap: 8},
+    h("Column", {gap: 4},
+      caption("域名"),
+      h("TextInput", {value: form.host, placeholder: "example.com",
+        onChange: v => { form.host = v; }})),
+    formError ? caption(formError, {textColor: "danger"}) : null,
+    h("Row", {gap: 12, alignItems: "center"},
+      action("添加", addDomain),
+      action("取消", () => { showForm = false; formError = ""; $metrix.invalidate(); }, "textMuted")));
+}
+
+export default {
+  async scheduled(env) {
+    await Promise.race([run(), new Promise(r => setTimeout(r, 30000))]);
+  },
+
+  render(env) {
+    const s = loadStore();
+    if (!s.checkedAt && !inFlight) setTimeout(() => { void run(); }, 0);
+    const okResults = s.domains.map(d => s.results[d.id]).filter(r => r && r.ok);
+    const failed = s.domains.map(d => s.results[d.id]).filter(r => r && !r.ok).length;
+    const minDays = okResults.length ? Math.min(...okResults.map(r => r.days)) : null;
+    const urgent = okResults.filter(r => r.days <= 7).length;
+    let trayTitle = "SSL 到期";
+    if (minDays !== null) trayTitle = minDays <= 30 ? ("SSL " + minDays + "d") : "SSL ✓";
+    const tooltip = !s.domains.length ? "SSL 证书到期"
+      : minDays === null ? "SSL 证书到期 · 等待检测"
+      : "最快到期还剩 " + minDays + " 天" + (failed ? " · " + failed + " 个检测失败" : "");
+    const sorted = [...s.domains].sort((a, b) => {
+      const ra = s.results[a.id], rb = s.results[b.id];
+      const da = ra && ra.ok ? ra.days : Infinity;
+      const db = rb && rb.ok ? rb.days : Infinity;
+      return da - db;
+    });
+    return {
+      tray: {
+        title: trayTitle,
+        tooltip,
+        error: urgent ? urgent + " 个证书 7 天内到期" : "",
+        menu: [
+          {label: "立即检测", onClick: () => { void run(); }},
+          {separator: true},
+          {label: "共 " + s.domains.length + " 个域名", disabled: true},
+        ],
+      },
+      panel: h("Column", {preferredWidth: 396, gap: 8, padding: 12, fillWidth: true},
+        h("Row", {alignItems: "center", gap: 6},
+          text("SSL 证书到期", {fontSize: 15, fontWeight: 700}),
+          caption(inFlight ? "检测中…" : s.checkedAt ? "更新于 " + localTime(s.checkedAt) : ""),
+          h("Spacer", {grow: 1}),
+          action("刷新", () => { void run(); })),
+        s.domains.length
+          ? h("Column", {gap: 2, fillWidth: true}, sorted.map(domainRow))
+          : caption("还没有域名，添加第一个吧。"),
+        showForm ? addForm()
+          : s.domains.length < MAX_DOMAINS
+            ? action("+ 添加域名", () => { showForm = true; $metrix.invalidate(); })
+            : caption("已达上限 " + MAX_DOMAINS + " 个"),
+        h("Divider", {orientation: "horizontal"}),
+        caption("法兰克福节点检测 · 每天刷新 · 30 天内标黄 / 7 天内标红 · 列表只存本机")),
+    };
+  },
+};
+  ]]></script>
+</bar>
