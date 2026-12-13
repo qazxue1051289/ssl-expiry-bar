@@ -1,5 +1,13 @@
 # SSL Expiry · SSL 证书到期
 
+## 中文
+
+菜单栏 SSL 证书到期：最多监控 8 个域名，全部健康时菜单栏显示「SSL ✓」，30 天内到期改显剩余天数，7 天内标红加提醒。面板列到期日、剩余天数和颁发者，每天经 asicordx.com 免费 API 检测一次。域名列表只存本机。
+
+**用法**：下载 `ssl-expiry.bar` 双击安装，或在 Awesome.Metrix.Bar 里安装。无需账号和 Key。自带四个示例域名，删掉换成自己的即可。
+
+## English
+
 A [Metrix.Bar](https://metrix.bar/) menu-bar dashboard that watches your
 SSL certificates so none of them lapses unnoticed.
 
