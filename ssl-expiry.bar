@@ -1,31 +1,64 @@
-<bar protocol-version="0" version="1.0.1" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
+<bar protocol-version="0" version="1.0.2" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
      category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，每天经 asicordx.com 免费 API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked daily via the free asicordx.com API."
      license="MIT" refresh="24h" material="glass"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEY3NjZFIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwIDEzYzAgNS0zLjUgNy41LTcuNjYgOC45NWExIDEgMCAwIDEtLjY3LS4wMUM3LjUgMjAuNSA0IDE4IDQgMTNWNmExIDEgMCAwIDEgMS0xYzIgMCA0LjUtMS4yIDYuMjQtMi43MmExLjE3IDEuMTcgMCAwIDEgMS41MiAwQzE0LjUxIDMuODEgMTcgNSAxOSA1YTEgMSAwIDAgMSAxIDF6Ii8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg=">
   <permissions>
     <network origin="https://asicordx.com" />
   </permissions>
-  <docs><![CDATA[SSL Expiry · SSL 证书到期 — never let a certificate lapse unnoticed.
+  <docs><![CDATA[SSL 证书到期 · SSL Expiry — 别让证书悄悄过期。
 
-The menu bar shows "SSL ✓" while every certificate has more than 30 days
-left. Once the soonest expiry is within 30 days it switches to the days
-left, e.g. "SSL 12d", and within 7 days it raises a tray warning. The
-panel lists each domain with its expiry date, days left and issuer,
-sorted by urgency: amber within 30 days, red within 7 days.
+全部证书剩余超过 30 天时菜单栏显示「SSL ✓」；最快到期的进入 30 天
+内改显剩余天数，如「SSL 12d」；7 天内托盘标红提醒。面板按紧急程度
+排序列出每个域名：状态点（绿=30 天以上、黄=30 天内、红=7 天内或
+检测失败）、到期日、颁发者、TLS 版本和剩余天数。检测经免费公开的
+asicordx.com 开发者 API（GET /api/dev/ssl）从法兰克福节点发起，
+每天自动检测一次，点面板右上角「刷新」或托盘菜单「立即检测」可
+马上测。
 
-Checks run once a day through the free public asicordx.com developer API
-(GET /api/dev/ssl), measured from a Frankfurt node. No key, no account.
-Tap 刷新 to check now.
+设置：在面板点「+ 添加域名」，填域名即可（如 example.com，粘贴
+完整网址也会自动取域名），最多 8 个；每行右侧「删除」移除。自带
+4 个示例域名（asicordx.com、gj.asicordx.com、tool.asicordx.com、
+iflash.asicordx.com），删掉换成自己的即可。域名列表只存在本机
+看板存储里，不上传；无需账号和 Key。
 
-Add your own domains in the panel (up to 8). The list is stored only in
-this dashboard's local storage and never uploaded. The four example
-domains ship as samples — delete them and add yours.
+权限：只声明一个网络权限 https://asicordx.com，检测请求只发往
+这个域名。
+
+注意事项：
+- 检测读的是法兰克福节点访问 443 端口拿到的证书；走 CDN 的站点
+  看到的是边缘证书，不是源站证书。
+- 公开 API 有免费额度；8 个域名每天一次，远在额度内。
+
+---
+
+SSL Expiry · SSL 证书到期 — never let a certificate lapse unnoticed.
+
+The menu bar shows "SSL ✓" while every certificate has more than 30
+days left. Once the soonest expiry is within 30 days it switches to
+the days left, e.g. "SSL 12d", and within 7 days it raises a tray
+warning. The panel lists each domain sorted by urgency: status dot
+(green = over 30 days, amber = within 30, red = within 7 or check
+failed), expiry date, issuer, TLS version and days left. Checks run
+once a day through the free public asicordx.com developer API
+(GET /api/dev/ssl), measured from a Frankfurt node. Tap 刷新 in the
+panel or 立即检测 in the tray menu to check now.
+
+Setup: tap "+ 添加域名" in the panel and enter a domain (e.g.
+example.com; pasting a full URL works too, the host is extracted), up
+to 8 domains; 删除 on a row removes it. Four example domains ship as
+samples — delete them and add yours. The list is stored only in this
+dashboard's local storage and never uploaded. No key or account
+needed.
+
+Permissions: a single network permission for https://asicordx.com;
+check requests go only to that origin.
 
 Notes:
-- The check reads the certificate served on port 443 from Frankfurt, so
-  it sees the public-facing (CDN edge) certificate, not your origin's.
-- The public API is rate-limited; 8 domains once a day is far inside the
-  free quota.]]></docs>
+- The check reads the certificate served on port 443 from Frankfurt,
+  so it sees the public-facing (CDN edge) certificate, not your
+  origin's.
+- The public API is rate-limited; 8 domains once a day is far inside
+  the free quota.]]></docs>
   <script apis="match-media localStorage"><![CDATA[
 // SSL Expiry · SSL 证书到期 for Metrix.Bar. MIT License.
 // Checks run through the free public asicordx.com SSL API

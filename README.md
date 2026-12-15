@@ -1,74 +1,95 @@
 # SSL Expiry · SSL 证书到期
 
-## 中文
+[Metrix.Bar](https://metrix.bar/) 菜单栏 SSL 证书到期看板：盯着你的证书，别让它悄悄过期。最多监控 8 个域名，菜单栏显示最快到期天数，面板列到期日、剩余天数和颁发者。
 
-菜单栏 SSL 证书到期：最多监控 8 个域名，全部健康时菜单栏显示「SSL ✓」，30 天内到期改显剩余天数，7 天内标红加提醒。面板列到期日、剩余天数和颁发者，每天经 asicordx.com 免费 API 检测一次。域名列表只存本机。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="previews/preview-dark.png">
+  <img alt="SSL 证书到期面板预览" src="previews/preview-light.png" width="424">
+</picture>
 
-**用法**：下载 `ssl-expiry.bar` 双击安装，或在 Awesome.Metrix.Bar 里安装。无需账号和 Key。自带四个示例域名，删掉换成自己的即可。
+## 功能
 
-## English
+- 菜单栏在全部证书剩余超过 30 天时显示 `SSL ✓`；最快到期的进入 30 天内改显剩余天数（如 `SSL 12d`）；7 天内托盘标红提醒。
+- 面板按紧急程度（剩余天数从少到多）列出域名：状态点（绿=30 天以上、黄=30 天内、红=7 天内或检测失败）、到期日、颁发者、TLS 版本，右侧大字显示剩余天数，已过期显示「已过期」。
+- 每天自动检测一次；点面板右上角「刷新」或托盘菜单「立即检测」可马上测。
 
-A [Metrix.Bar](https://metrix.bar/) menu-bar dashboard that watches your
-SSL certificates so none of them lapses unnoticed.
+## 安装
 
-![Preview](previews/preview-1.png)
+收录后从 [Awesome.Metrix.Bar](https://awesome.metrix.bar/) 安装，或下载本仓库的 `ssl-expiry.bar`（[Releases](https://github.com/qazxue1051289/ssl-expiry-bar/releases)）双击用 Metrix.Bar 打开。无需账号和 Key。
 
-- Menu bar shows `SSL ✓` while every certificate has more than 30 days
-  left; once the soonest expiry is within 30 days it switches to the days
-  left (e.g. `SSL 12d`), and within 7 days it raises a tray warning.
-- Panel lists up to 8 domains sorted by urgency, with expiry date, days
-  left and issuer — amber within 30 days, red within 7 days.
-- Checks run once a day through the free public
-  [asicordx.com developer API](https://asicordx.com/dev/api.html)
-  (`GET /api/dev/ssl`), measured from a Frankfurt node. No key, no account.
-- Your domain list is stored only in the dashboard's local storage.
-- Ships with four example domains — delete them and add your own.
+## 设置
 
-## Notes
+- **添加域名**：面板点「+ 添加域名」，填域名即可，如 `example.com` 或 `blog.example.com`；粘贴完整网址（如 `https://example.com/page`）也会自动取域名。最多 **8 个**域名，重复域名会被拒绝。
+- **删除域名**：每行右侧点「删除」。
+- **示例数据**：自带 4 个示例域名（asicordx.com、gj.asicordx.com、tool.asicordx.com、iflash.asicordx.com），行尾标有「示例」，删掉换成自己的即可。
+- **数据存储**：域名列表和最近一次检测结果只存在本机看板存储（localStorage）里，不上传到任何服务器。
 
-- The check reads the certificate served on port 443 from Frankfurt, so
-  for CDN-fronted sites it sees the public edge certificate, not the
-  origin's.
-- The public API is rate-limited; 8 domains once a day stays far inside
-  the free quota.
+## 数据源与权限
 
-## Install
+- **数据源**：检测经免费公开的 [asicordx.com 开发者 API](https://asicordx.com/dev/api.html) `GET /api/dev/ssl?host=…` 发起，由法兰克福节点连接域名的 443 端口读取证书，返回到期日、剩余天数、颁发者和 TLS 版本。不用 Key、不用账号。
+- **权限**：`.bar` 只声明一个网络权限 `https://asicordx.com`，检测请求只发往这个域名；除此之外不访问文件、不读系统信息。
 
-Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once
-listed, or download `ssl-expiry.bar` from this repository and open it
-with Metrix.Bar.
+## 刷新与菜单栏规则
 
-## License
+- 自动刷新：每 **24 小时**一轮，逐个域名依次检测；面板标题旁显示最近一次更新时间。
+- 菜单栏：全部证书剩余 > 30 天显示 `SSL ✓`；最快到期的 ≤ 30 天显示 `SSL 剩余天数d`（如 `SSL 12d`）；任一证书 ≤ 7 天到期时托盘标红提醒。还没检测出结果时显示「SSL 到期」，悬停提示写明最快到期天数和检测失败个数。
+- 托盘菜单：「立即检测」+ 当前域名总数。
+
+## 注意事项
+
+- 检测读的是法兰克福节点访问 443 端口拿到的证书；走 CDN 的站点看到的是边缘证书，不是源站证书。源站证书单独续期的话，这里看不到。
+- 只查 443 端口的标准 TLS 证书；非标准端口或内网证书查不了。
+- 公开 API 有免费额度限制；8 个域名每天一次，远在额度内。
+
+## 许可
 
 MIT
 
 ---
 
-# SSL Expiry · SSL 证书到期（中文）
+## English
 
-[Metrix.Bar](https://metrix.bar/) 菜单栏 SSL 证书到期看板：盯着你的
-证书，别让它悄悄过期。
+A [Metrix.Bar](https://metrix.bar/) menu-bar dashboard that watches your SSL certificates so none of them lapses unnoticed. Monitor up to 8 domains, with the soonest expiry always visible in the menu bar.
 
-- 菜单栏在全部证书剩余超过 30 天时显示 `SSL ✓`；最快到期的进入
-  30 天内时改显剩余天数（如 `SSL 12d`）；7 天内托盘标红提醒。
-- 面板按紧急程度列出最多 8 个域名：到期日、剩余天数、颁发者；
-  30 天内标黄，7 天内标红。
-- 每天通过 [asicordx.com 开发者 API](https://asicordx.com/dev/api.html)
-  （`GET /api/dev/ssl`）检测一次，由法兰克福节点测量，不用 Key 不用账号。
-- 域名列表只存在看板本机存储里，不上传。
-- 自带 4 个示例域名，删掉换成自己的即可。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="previews/preview-dark.png">
+  <img alt="SSL Expiry panel preview" src="previews/preview-light.png" width="424">
+</picture>
 
-## 说明
+### Features
 
-- 检测读的是法兰克福节点访问 443 端口拿到的证书；走 CDN 的站点看到的
-  是边缘证书，不是源站证书。
-- 公开 API 有免费额度限制；8 个域名每天一次，远在额度内。
+- Menu bar shows `SSL ✓` while every certificate has more than 30 days left; once the soonest expiry is within 30 days it switches to the days left (e.g. `SSL 12d`), and within 7 days it raises a tray warning.
+- Panel lists domains sorted by urgency (fewest days first): status dot (green = over 30 days, amber = within 30, red = within 7 or check failed), expiry date, issuer and TLS version, with days left in large type (已过期 once expired).
+- Checks once a day; tap 刷新 in the panel or 立即检测 in the tray menu to check now.
 
-## 安装
+### Install
 
-收录后从 [Awesome.Metrix.Bar](https://awesome.metrix.bar/) 安装，
-或下载本仓库的 `ssl-expiry.bar` 用 Metrix.Bar 打开。
+Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once listed, or download `ssl-expiry.bar` from this repository's [Releases](https://github.com/qazxue1051289/ssl-expiry-bar/releases) and open it with Metrix.Bar. No key, no account.
 
-## 许可
+### Setup
+
+- **Add a domain**: tap "+ 添加域名" in the panel and enter a domain like `example.com` or `blog.example.com`; pasting a full URL (e.g. `https://example.com/page`) works too, the host is extracted. Up to **8 domains**; duplicates are rejected.
+- **Remove a domain**: tap 删除 on its row.
+- **Sample data**: ships with four example domains (asicordx.com, gj.asicordx.com, tool.asicordx.com, iflash.asicordx.com) marked 示例 — delete them and add your own.
+- **Storage**: your domain list and the latest results live only in the dashboard's local storage, never uploaded.
+
+### Data source & permissions
+
+- **Data source**: checks run through the free public [asicordx.com developer API](https://asicordx.com/dev/api.html) (`GET /api/dev/ssl?host=…`); a Frankfurt node connects to the domain's port 443 and reads the certificate, returning expiry date, days left, issuer and TLS version. No key or account.
+- **Permissions**: the `.bar` declares a single network permission, `https://asicordx.com`; check requests go only to that origin. No file or system access.
+
+### Refresh & menu-bar rules
+
+- Auto-refresh every **24 hours**, checking domains one by one; the panel header shows the last update time.
+- Menu bar: `SSL ✓` while all certificates have over 30 days left; `SSL <days>d` (e.g. `SSL 12d`) once the soonest is within 30 days; a tray warning when any certificate is within 7 days. Before the first result it shows `SSL 到期`; the tooltip gives the soonest expiry and any failed-check count.
+- Tray menu: 立即检测 (check now) plus the current domain count.
+
+### Notes
+
+- The check reads the certificate served on port 443 from Frankfurt, so for CDN-fronted sites it sees the public edge certificate, not the origin's. If your origin certificate renews separately, it won't show here.
+- Only standard TLS on port 443 is checked; non-standard ports and internal certificates can't be read.
+- The public API is rate-limited; 8 domains once a day stays far inside the free quota.
+
+### License
 
 MIT
