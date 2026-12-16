@@ -1,7 +1,7 @@
-<bar protocol-version="0" version="1.0.6" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
+<bar protocol-version="0" version="1.0.7" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
      category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，检测间隔可选（手动/6 小时/12 小时/每天/每周，默认每天），经免费公开 SSL API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked on a selectable interval (manual/6h/12h/daily/weekly, default daily) via a free public SSL API."
      license="MIT" refresh="1h" material="solid" open-mode="window" window-style="standard"
-     icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDI0IDI0Ij48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHJ4PSI1IiBmaWxsPSIjMEY3NjZFIi8+PHBhdGggZD0iTTkgMTAuNVY4YTMgMyAwIDAgMSA2IDB2Mi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSI3IiB5PSIxMC41IiB3aWR0aD0iMTAiIGhlaWdodD0iNy41IiByeD0iMS44IiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxNC4yIiByPSIxLjQiIGZpbGw9IiMwRjc2NkUiLz48L3N2Zz4=">
+     icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzBGNzY2RSIvPjxwYXRoIGQ9Ik0xOCAyMXYtNWE2IDYgMCAwIDEgMTIgMHY1IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIxNCIgeT0iMjEiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNSIgcng9IjMuNiIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMjguNCIgcj0iMi44IiBmaWxsPSIjMEY3NjZFIi8+PC9zdmc+">
   <permissions>
     <network origin="https://sslcheck.nakayumc.com" />
   </permissions>
@@ -83,7 +83,7 @@ const h = (type, props, ...children) =>
 const STORE_KEY = "ssl-expiry:v1";
 const API = "https://sslcheck.nakayumc.com/api/v1/check?host=";
 const MAX_DOMAINS = 8;
-const LOGO = `<svg width="48" height="48" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0F766E"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><rect x="7" y="10.5" width="10" height="7.5" rx="1.8" fill="#FFFFFF"/><circle cx="12" cy="14.2" r="1.4" fill="#0F766E"/></svg>`;
+const LOGO = `<svg width="48" height="48" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0F766E"/><path d="M18 21v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/><rect x="14" y="21" width="20" height="15" rx="3.6" fill="#FFFFFF"/><circle cx="24" cy="28.4" r="2.8" fill="#0F766E"/></svg>`;
 const INTERVAL_OPTIONS = [
   {hours: 0, label: "手动"}, {hours: 6, label: "6小时"}, {hours: 12, label: "12小时"},
   {hours: 24, label: "每天"}, {hours: 168, label: "每周"},
@@ -249,8 +249,11 @@ const LEVEL_COLOR = {green: "#16A34A", amber: "#D97706", red: "#DC2626"};
 
 const text = (value, props) => h("Text", {fontSize: 12.5, ...props}, value);
 const caption = (value, props) => text(value, {fontSize: 11, textColor: "textMuted", ...props});
+// ButtonBase renders its children; `label` alone shows no text.
 const action = (label, onClick, color) =>
-  h("Text", {fontSize: 11, textColor: color || "accent", onClick}, label);
+  h("ButtonBase", {label, paddingX: 8, paddingY: 5, radius: 6, shrink: 0,
+      hover: {background: "surfaceHover"}, pressed: {background: "surfacePressed"}, onClick},
+    h("Text", {fontSize: 12, singleLine: true, textColor: color || "accent"}, label));
 const refreshButton = () => {
   const onClick = () => { void run(); };
   return h("Row", {alignItems: "center", gap: 4, paddingY: 6, paddingX: 12, radius: 8,
@@ -307,9 +310,18 @@ function addForm() {
       h("TextInput", {value: form.host, placeholder: "example.com",
         onChange: v => { form.host = v; }})),
     formError ? caption(formError, {textColor: "danger"}) : null,
-    h("Row", {gap: 12, alignItems: "center"},
-      action(editing ? "保存" : "添加", saveDomain),
-      action("取消", () => { showForm = false; editing = null; form = {host: ""}; formError = ""; $metrix.invalidate(); }, "textMuted")));
+    h("Row", {gap: 10, alignItems: "center"},
+      h("ButtonBase", {label: editing ? "保存" : "添加",
+          paddingX: 20, paddingY: 10, radius: 8, shrink: 0,
+          background: "accent", hover: {background: "accent"},
+          pressed: {background: "accent"}, onClick: saveDomain},
+        h("Text", {fontSize: 14, fontWeight: 600, singleLine: true,
+          textColor: "#FFFFFF"}, editing ? "保存" : "添加")),
+      h("ButtonBase", {label: "取消", paddingX: 16, paddingY: 10, radius: 8, shrink: 0,
+          borderWidth: 1, borderColor: "border",
+          hover: {background: "surfaceHover"}, pressed: {background: "surfacePressed"},
+          onClick: () => { showForm = false; editing = null; form = {host: ""}; formError = ""; $metrix.invalidate(); }},
+        h("Text", {fontSize: 14, singleLine: true, textColor: "textMuted"}, "取消"))));
 }
 
 export default {
