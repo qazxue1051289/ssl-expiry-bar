@@ -1,7 +1,7 @@
-<bar protocol-version="0" version="1.0.3" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
-     category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，每天经 asicordx.com 免费 API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked daily via the free asicordx.com API."
-     license="MIT" refresh="24h" material="solid"
-     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEY3NjZFIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwIDEzYzAgNS0zLjUgNy41LTcuNjYgOC45NWExIDEgMCAwIDEtLjY3LS4wMUM3LjUgMjAuNSA0IDE4IDQgMTNWNmExIDEgMCAwIDEgMS0xYzIgMCA0LjUtMS4yIDYuMjQtMi43MmExLjE3IDEuMTcgMCAwIDEgMS41MiAwQzE0LjUxIDMuODEgMTcgNSAxOSA1YTEgMSAwIDAgMSAxIDF6Ii8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg=">
+<bar protocol-version="0" version="1.0.4" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
+     category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，检测间隔可选（手动/6 小时/12 小时/每天/每周，默认每天），经 asicordx.com 免费 API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked on a selectable interval (manual/6h/12h/daily/weekly, default daily) via the free asicordx.com API."
+     license="MIT" refresh="1h" material="solid" open-mode="window" window-style="standard"
+     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiByeD0iNSIgZmlsbD0iIzBGNzY2RSIvPjxwYXRoIGQ9Ik05IDEwLjVWOGEzIDMgMCAwIDEgNiAwdjIuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iNyIgeT0iMTAuNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjcuNSIgcng9IjEuOCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTQuMiIgcj0iMS40IiBmaWxsPSIjMEY3NjZFIi8+PC9zdmc+">
   <permissions>
     <network origin="https://asicordx.com" />
   </permissions>
@@ -11,9 +11,9 @@
 内改显剩余天数，如「SSL 12d」；7 天内托盘标红提醒。面板按紧急程度
 排序列出每个域名：状态点（绿=30 天以上、黄=30 天内、红=7 天内或
 检测失败）、到期日、颁发者、TLS 版本和剩余天数。检测经免费公开的
-asicordx.com 开发者 API（GET /api/dev/ssl）从法兰克福节点发起，
-每天自动检测一次，点面板右上角「刷新」或托盘菜单「立即检测」可
-马上测。
+asicordx.com 开发者 API（GET /api/dev/ssl）从法兰克福节点发起。
+检测间隔可选：面板里选手动、6 小时、12 小时、每天或每周
+（默认每天）；点面板右上角「刷新」或托盘菜单「立即检测」可马上测。
 
 设置：在面板点「+ 添加域名」，填域名即可（如 example.com，粘贴
 完整网址也会自动取域名），最多 8 个；每行右侧「编辑」改域名，「删除」需再确认一次。检测失败时保留上次结果并标注，不会把剩余天数清掉。自带
@@ -27,7 +27,7 @@ iflash.asicordx.com），删掉换成自己的即可。域名列表只存在本�
 注意事项：
 - 检测读的是法兰克福节点访问 443 端口拿到的证书；走 CDN 的站点
   看到的是边缘证书，不是源站证书。
-- 公开 API 有免费额度；8 个域名每天一次，远在额度内。
+- 公开 API 有免费额度；8 个域名默认每天一次，远在额度内（最短间隔 6 小时也足够）。
 
 ---
 
@@ -39,8 +39,10 @@ the days left, e.g. "SSL 12d", and within 7 days it raises a tray
 warning. The panel lists each domain sorted by urgency: status dot
 (green = over 30 days, amber = within 30, red = within 7 or check
 failed), expiry date, issuer, TLS version and days left. Checks run
-once a day through the free public asicordx.com developer API
-(GET /api/dev/ssl), measured from a Frankfurt node. Tap 刷新 in the
+through the free public asicordx.com developer API
+(GET /api/dev/ssl), measured from a Frankfurt node. The check
+interval is selectable in the panel: manual, 6 hours, 12 hours,
+daily or weekly (default daily). Tap 刷新 in the
 panel or 立即检测 in the tray menu to check now.
 
 Setup: tap "+ 添加域名" in the panel and enter a domain (e.g.
@@ -57,8 +59,9 @@ Notes:
 - The check reads the certificate served on port 443 from Frankfurt,
   so it sees the public-facing (CDN edge) certificate, not your
   origin's.
-- The public API is rate-limited; 8 domains once a day is far inside
-  the free quota.]]></docs>
+- The public API is rate-limited; 8 domains once a day (the default)
+  is far inside the free quota, and even the shortest 6-hour
+  interval is fine.]]></docs>
   <script apis="match-media localStorage"><![CDATA[
 // SSL Expiry · SSL 证书到期 for Metrix.Bar. MIT License.
 // Checks run through the free public asicordx.com SSL API
@@ -71,6 +74,21 @@ const h = (type, props, ...children) =>
 const STORE_KEY = "ssl-expiry:v1";
 const API = "https://asicordx.com/api/dev/ssl?host=";
 const MAX_DOMAINS = 8;
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0F766E"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><rect x="7" y="10.5" width="10" height="7.5" rx="1.8" fill="#FFFFFF"/><circle cx="12" cy="14.2" r="1.4" fill="#0F766E"/></svg>`;
+const INTERVAL_OPTIONS = [
+  {hours: 0, label: "手动"}, {hours: 6, label: "6小时"}, {hours: 12, label: "12小时"},
+  {hours: 24, label: "每天"}, {hours: 168, label: "每周"},
+];
+function intervalHours(s) {
+  const v = s ? s.intervalHours : undefined;
+  return INTERVAL_OPTIONS.some(o => o.hours === v) ? v : 24; // old data / invalid -> default daily
+}
+function shouldRun(s, now) {
+  const iv = intervalHours(s);
+  if (iv === 0) return false; // manual only
+  if (!s.checkedAt) return true;
+  return (now == null ? Date.now() : now) - s.checkedAt >= iv * 3600000;
+}
 
 function uid() { return "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
 function sampleDomains() {
@@ -87,9 +105,9 @@ function loadStore() {
   if (store) return store;
   try {
     const data = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (data && Array.isArray(data.domains)) { store = data; return store; }
+    if (data && Array.isArray(data.domains)) { store = data; store.intervalHours = intervalHours(store); return store; }
   } catch {}
-  store = {domains: sampleDomains(), results: {}, checkedAt: null};
+  store = {domains: sampleDomains(), results: {}, checkedAt: null, intervalHours: 24};
   saveStore();
   return store;
 }
@@ -213,6 +231,27 @@ const text = (value, props) => h("Text", {fontSize: 12.5, ...props}, value);
 const caption = (value, props) => text(value, {fontSize: 11, textColor: "textMuted", ...props});
 const action = (label, onClick, color) =>
   h("Text", {fontSize: 11, textColor: color || "accent", onClick}, label);
+const refreshButton = () => {
+  const onClick = () => { void run(); };
+  return h("Row", {alignItems: "center", gap: 4, paddingY: 6, paddingX: 12, radius: 8,
+      background: "surfaceHover", hover: {background: "surfaceHover"}, shrink: 0, onClick},
+    h("Text", {fontSize: 14, fontWeight: 600, textColor: "accent", onClick}, "刷新"));
+};
+function intervalChips() {
+  const s = loadStore();
+  const cur = intervalHours(s);
+  return h("Row", {alignItems: "center", gap: 6},
+    caption("自动检测"),
+    INTERVAL_OPTIONS.map(o => {
+      const selected = o.hours === cur;
+      const onClick = () => { s.intervalHours = o.hours; saveStore(); $metrix.invalidate(); };
+      return h("Row", {key: o.hours, alignItems: "center", paddingY: 4, paddingX: 8, radius: 10,
+          background: selected ? "accent" : "surfaceHover",
+          hover: {background: "surfaceHover"}, shrink: 0, onClick},
+        h("Text", {fontSize: 11, fontWeight: selected ? 700 : 400,
+          textColor: selected ? "#FFFFFF" : "textMuted", onClick}, o.label));
+    }));
+}
 
 function domainRow(domain) {
   const r = loadStore().results[domain.id];
@@ -255,6 +294,9 @@ function addForm() {
 
 export default {
   async scheduled(env) {
+    // .bar wakes us every 1h; only actually check when the chosen
+    // interval has elapsed since checkedAt (manual = never auto).
+    if (!shouldRun(loadStore())) return;
     await Promise.race([run(), new Promise(r => setTimeout(r, 30000))]);
   },
 
@@ -289,10 +331,12 @@ export default {
       },
       panel: h("Column", {preferredWidth: 396, gap: 8, padding: 12, fillWidth: true},
         h("Row", {alignItems: "center", gap: 6},
+          h("Icon", {svg: LOGO, width: 20, height: 20}),
           text("SSL 证书到期", {fontSize: 15, fontWeight: 700}),
           caption(inFlight ? "检测中…" : s.checkedAt ? "更新于 " + localTime(s.checkedAt) : ""),
           h("Spacer", {grow: 1}),
-          action("刷新", () => { void run(); })),
+          refreshButton()),
+        intervalChips(),
         s.domains.length
           ? h("Column", {gap: 2, fillWidth: true}, sorted.map(domainRow))
           : caption("还没有域名，添加第一个吧。"),
@@ -301,7 +345,7 @@ export default {
             ? action("+ 添加域名", () => { showForm = true; $metrix.invalidate(); })
             : caption("已达上限 " + MAX_DOMAINS + " 个"),
         h("Divider", {orientation: "horizontal"}),
-        caption("法兰克福节点检测 · 每天刷新 · 30 天内标黄 / 7 天内标红 · 列表只存本机")),
+        caption("法兰克福节点检测 · 间隔可选 · 30 天内标黄 / 7 天内标红 · 列表只存本机")),
     };
   },
 };

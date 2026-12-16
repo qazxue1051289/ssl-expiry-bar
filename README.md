@@ -11,7 +11,7 @@
 
 - 菜单栏在全部证书剩余超过 30 天时显示 `SSL ✓`；最快到期的进入 30 天内改显剩余天数（如 `SSL 12d`）；7 天内托盘标红提醒。
 - 面板按紧急程度（剩余天数从少到多）列出域名：状态点（绿=30 天以上、黄=30 天内、红=7 天内或检测失败）、到期日、颁发者、TLS 版本，右侧大字显示剩余天数，已过期显示「已过期」。
-- 每天自动检测一次；点面板右上角「刷新」或托盘菜单「立即检测」可马上测。
+- 检测间隔可选：面板里选手动、6 小时、12 小时、每天或每周（默认每天）；点面板右上角「刷新」或托盘菜单「立即检测」可马上测。
 
 ## 安装
 
@@ -31,7 +31,7 @@
 
 ## 刷新与菜单栏规则
 
-- 自动刷新：每 **24 小时**一轮，逐个域名依次检测；面板标题旁显示最近一次更新时间。
+- 自动刷新：间隔可选手动 / 6 小时 / 12 小时 / 每天 / 每周（默认**每天**，存本机），并行检测；选手动则只在点「刷新」/「立即检测」时测。面板标题旁显示最近一次更新时间。
 - 菜单栏：全部证书剩余 > 30 天显示 `SSL ✓`；最快到期的 ≤ 30 天显示 `SSL 剩余天数d`（如 `SSL 12d`）；任一证书 ≤ 7 天到期时托盘标红提醒。还没检测出结果时显示「SSL 到期」，悬停提示写明最快到期天数和检测失败个数。
 - 托盘菜单：「立即检测」+ 当前域名总数。
 
@@ -39,13 +39,15 @@
 
 - 检测读的是法兰克福节点访问 443 端口拿到的证书；走 CDN 的站点看到的是边缘证书，不是源站证书。源站证书单独续期的话，这里看不到。
 - 只查 443 端口的标准 TLS 证书；非标准端口或内网证书查不了。
-- 公开 API 有免费额度限制；8 个域名每天一次，远在额度内。
+- 公开 API 有免费额度限制；8 个域名默认每天一次，远在额度内（最短间隔 6 小时也足够）。
 
 ## 许可
 
 MIT
 
 ---
+
+**v1.0.4**：检测间隔可选（手动/6 小时/12 小时/每天/每周，默认每天）；新图标（teal 底白锁）；面板标题旁显示图标，「刷新」按钮加大。
 
 **v1.0.3**：每行可「编辑」改域名，删除需确认；并行检测；检测失败保留上次剩余天数并标注；面板改 solid 材质。
 
@@ -62,7 +64,7 @@ A [Metrix.Bar](https://metrix.bar/) menu-bar dashboard that watches your SSL cer
 
 - Menu bar shows `SSL ✓` while every certificate has more than 30 days left; once the soonest expiry is within 30 days it switches to the days left (e.g. `SSL 12d`), and within 7 days it raises a tray warning.
 - Panel lists domains sorted by urgency (fewest days first): status dot (green = over 30 days, amber = within 30, red = within 7 or check failed), expiry date, issuer and TLS version, with days left in large type (已过期 once expired).
-- Checks once a day; tap 刷新 in the panel or 立即检测 in the tray menu to check now.
+- Selectable check interval (manual / 6 hours / 12 hours / daily / weekly, default daily); tap 刷新 in the panel or 立即检测 in the tray menu to check now.
 
 ### Install
 
@@ -82,7 +84,7 @@ Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once listed, or d
 
 ### Refresh & menu-bar rules
 
-- Auto-refresh every **24 hours**, checking domains one by one; the panel header shows the last update time.
+- Auto-refresh on a selectable interval — manual / 6 hours / 12 hours / daily / weekly (default **daily**, stored locally) — checking domains in parallel; manual means checks run only when you tap 刷新 / 立即检测. The panel header shows the last update time.
 - Menu bar: `SSL ✓` while all certificates have over 30 days left; `SSL <days>d` (e.g. `SSL 12d`) once the soonest is within 30 days; a tray warning when any certificate is within 7 days. Before the first result it shows `SSL 到期`; the tooltip gives the soonest expiry and any failed-check count.
 - Tray menu: 立即检测 (check now) plus the current domain count.
 
@@ -90,7 +92,7 @@ Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once listed, or d
 
 - The check reads the certificate served on port 443 from Frankfurt, so for CDN-fronted sites it sees the public edge certificate, not the origin's. If your origin certificate renews separately, it won't show here.
 - Only standard TLS on port 443 is checked; non-standard ports and internal certificates can't be read.
-- The public API is rate-limited; 8 domains once a day stays far inside the free quota.
+- The public API is rate-limited; 8 domains once a day (the default) stays far inside the free quota, and even the shortest 6-hour interval is fine.
 
 ### License
 
