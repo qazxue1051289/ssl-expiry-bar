@@ -99,3 +99,5 @@ Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once listed, or d
 ### License
 
 MIT
+
+- **1.0.6**：面板图标改图片渲染不再黑方块，窗口图标补尺寸
