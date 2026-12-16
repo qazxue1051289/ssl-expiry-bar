@@ -105,3 +105,7 @@ Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once listed, or d
 MIT
 
 - **1.0.6**：面板图标改图片渲染不再黑方块，窗口图标补尺寸
+
+**v1.0.8**：图标改命名图标 ri:shield-check-line、窗口改 frameless（悬停置顶/关闭，同 Speedtest）。
+
+- **1.0.8** — Named ri:shield-check-line icon and frameless window (hover pin/close, like Speedtest).

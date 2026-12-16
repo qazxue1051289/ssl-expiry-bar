@@ -1,7 +1,7 @@
-<bar protocol-version="0" version="1.0.7" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
+<bar protocol-version="0" version="1.0.8" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
      category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，检测间隔可选（手动/6 小时/12 小时/每天/每周，默认每天），经免费公开 SSL API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked on a selectable interval (manual/6h/12h/daily/weekly, default daily) via a free public SSL API."
-     license="MIT" refresh="1h" material="solid" open-mode="window" window-style="standard"
-     icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMSIgZmlsbD0iIzBGNzY2RSIvPjxwYXRoIGQ9Ik0xOCAyMXYtNWE2IDYgMCAwIDEgMTIgMHY1IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIxNCIgeT0iMjEiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNSIgcng9IjMuNiIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMjguNCIgcj0iMi44IiBmaWxsPSIjMEY3NjZFIi8+PC9zdmc+">
+     license="MIT" refresh="1h" material="solid" open-mode="window" window-style="frameless"
+     icon="ri:shield-check-line">
   <permissions>
     <network origin="https://sslcheck.nakayumc.com" />
   </permissions>
@@ -352,6 +352,7 @@ export default {
     });
     return {
       tray: {
+        icon: "data:image/svg+xml," + encodeURIComponent(LOGO),
         title: trayTitle,
         tooltip,
         error: urgent ? urgent + " 个证书 7 天内到期" : "",
