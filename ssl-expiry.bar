@@ -1,6 +1,6 @@
-<bar protocol-version="0" version="1.0.2" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
+<bar protocol-version="0" version="1.0.3" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
      category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，每天经 asicordx.com 免费 API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked daily via the free asicordx.com API."
-     license="MIT" refresh="24h" material="glass"
+     license="MIT" refresh="24h" material="solid"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEY3NjZFIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwIDEzYzAgNS0zLjUgNy41LTcuNjYgOC45NWExIDEgMCAwIDEtLjY3LS4wMUM3LjUgMjAuNSA0IDE4IDQgMTNWNmExIDEgMCAwIDEgMS0xYzIgMCA0LjUtMS4yIDYuMjQtMi43MmExLjE3IDEuMTcgMCAwIDEgMS41MiAwQzE0LjUxIDMuODEgMTcgNSAxOSA1YTEgMSAwIDAgMSAxIDF6Ii8+PHBhdGggZD0ibTkgMTIgMiAyIDQtNCIvPjwvc3ZnPg=">
   <permissions>
     <network origin="https://asicordx.com" />
@@ -16,7 +16,7 @@ asicordx.com 开发者 API（GET /api/dev/ssl）从法兰克福节点发起，
 马上测。
 
 设置：在面板点「+ 添加域名」，填域名即可（如 example.com，粘贴
-完整网址也会自动取域名），最多 8 个；每行右侧「删除」移除。自带
+完整网址也会自动取域名），最多 8 个；每行右侧「编辑」改域名，「删除」需再确认一次。检测失败时保留上次结果并标注，不会把剩余天数清掉。自带
 4 个示例域名（asicordx.com、gj.asicordx.com、tool.asicordx.com、
 iflash.asicordx.com），删掉换成自己的即可。域名列表只存在本机
 看板存储里，不上传；无需账号和 Key。
@@ -45,7 +45,7 @@ panel or 立即检测 in the tray menu to check now.
 
 Setup: tap "+ 添加域名" in the panel and enter a domain (e.g.
 example.com; pasting a full URL works too, the host is extracted), up
-to 8 domains; 删除 on a row removes it. Four example domains ship as
+to 8 domains; 编辑 on a row changes the domain; 删除 asks to confirm. A failed check keeps the last good result, marked as such. Four example domains ship as
 samples — delete them and add yours. The list is stored only in this
 dashboard's local storage and never uploaded. No key or account
 needed.
@@ -99,6 +99,8 @@ function saveStore() {
 
 let inFlight = false;
 let showForm = false;
+let editing = null;
+let confirmDeleteId = null;
 let form = {host: ""};
 let formError = "";
 
@@ -135,11 +137,13 @@ async function run() {
   if (inFlight) return;
   inFlight = true;
   const s = loadStore();
-  for (const domain of s.domains) {
-    s.results[domain.id] = await checkDomain(domain);
+  await Promise.all(s.domains.map(async domain => {
+    const r = await checkDomain(domain);
+    const prev = s.results[domain.id];
+    s.results[domain.id] = !r.ok && prev && prev.ok ? {...prev, stale: true, error: r.error} : r;
     saveStore();
     $metrix.invalidate();
-  }
+  }));
   s.checkedAt = Date.now();
   saveStore();
   inFlight = false;
@@ -154,13 +158,19 @@ function normalizeHost(raw) {
   return u;
 }
 
-function addDomain() {
+function saveDomain() {
   const s = loadStore();
   const host = normalizeHost(form.host);
   if (!host) { formError = "域名不对，填 example.com 这样的域名"; $metrix.invalidate(); return; }
-  if (s.domains.length >= MAX_DOMAINS) { formError = "最多 " + MAX_DOMAINS + " 个域名"; $metrix.invalidate(); return; }
-  if (s.domains.some(x => x.host === host)) { formError = "这个域名已经在列表里了"; $metrix.invalidate(); return; }
-  s.domains.push({id: uid(), host});
+  if (!editing && s.domains.length >= MAX_DOMAINS) { formError = "最多 " + MAX_DOMAINS + " 个域名"; $metrix.invalidate(); return; }
+  if (s.domains.some(x => x.host === host && (!editing || x.id !== editing.id))) { formError = "这个域名已经在列表里了"; $metrix.invalidate(); return; }
+  if (editing) {
+    if (editing.host !== host) delete s.results[editing.id];
+    editing.host = host; editing.sample = false;
+    editing = null;
+  } else {
+    s.domains.push({id: uid(), host});
+  }
   form = {host: ""};
   formError = "";
   showForm = false;
@@ -168,11 +178,20 @@ function addDomain() {
   $metrix.invalidate();
   void run();
 }
+function editDomain(domain) {
+  editing = domain;
+  form = {host: domain.host};
+  formError = "";
+  confirmDeleteId = null;
+  showForm = true;
+  $metrix.invalidate();
+}
 
 function removeDomain(domain) {
   const s = loadStore();
   s.domains = s.domains.filter(x => x.id !== domain.id);
   delete s.results[domain.id];
+  confirmDeleteId = null;
   saveStore();
   $metrix.invalidate();
 }
@@ -199,7 +218,8 @@ function domainRow(domain) {
   const r = loadStore().results[domain.id];
   const dotColor = !r ? "#8E8E93" : !r.ok ? "#DC2626" : LEVEL_COLOR[level(r.days)];
   const detail = !r ? "等待检测"
-    : r.ok ? ("到期 " + r.notAfter + (r.issuer ? " · " + r.issuer : "") + (r.protocol ? " · " + r.protocol : ""))
+    : r.ok ? ("到期 " + r.notAfter + (r.issuer ? " · " + r.issuer : "") + (r.protocol ? " · " + r.protocol : "")
+        + (r.stale ? " · 更新失败，显示上次" : ""))
     : ("检测失败" + (r.error ? " · " + r.error : ""));
   const daysLabel = r && r.ok ? (r.days < 0 ? "已过期" : "剩 " + r.days + " 天") : null;
   return h("Row", {key: domain.id, alignItems: "center", gap: 8, paddingY: 6, paddingX: 4,
@@ -212,7 +232,13 @@ function domainRow(domain) {
       caption(detail)),
     daysLabel ? text(daysLabel, {fontWeight: 600, fontFeatures: "tnum",
       textColor: LEVEL_COLOR[level(r.days)]}) : null,
-    action("删除", () => removeDomain(domain), "textMuted"));
+    confirmDeleteId === domain.id
+      ? h("Row", {gap: 8, shrink: 0},
+          action("取消", () => { confirmDeleteId = null; $metrix.invalidate(); }, "textMuted"),
+          action("确认删除", () => removeDomain(domain), "danger"))
+      : h("Row", {gap: 8, shrink: 0},
+          action("编辑", () => editDomain(domain), "textMuted"),
+          action("删除", () => { confirmDeleteId = domain.id; $metrix.invalidate(); }, "textMuted")));
 }
 
 function addForm() {
@@ -223,8 +249,8 @@ function addForm() {
         onChange: v => { form.host = v; }})),
     formError ? caption(formError, {textColor: "danger"}) : null,
     h("Row", {gap: 12, alignItems: "center"},
-      action("添加", addDomain),
-      action("取消", () => { showForm = false; formError = ""; $metrix.invalidate(); }, "textMuted")));
+      action(editing ? "保存" : "添加", saveDomain),
+      action("取消", () => { showForm = false; editing = null; form = {host: ""}; formError = ""; $metrix.invalidate(); }, "textMuted")));
 }
 
 export default {

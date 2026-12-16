@@ -47,6 +47,8 @@ MIT
 
 ---
 
+**v1.0.3**：每行可「编辑」改域名，删除需确认；并行检测；检测失败保留上次剩余天数并标注；面板改 solid 材质。
+
 ## English
 
 A [Metrix.Bar](https://metrix.bar/) menu-bar dashboard that watches your SSL certificates so none of them lapses unnoticed. Monitor up to 8 domains, with the soonest expiry always visible in the menu bar.
