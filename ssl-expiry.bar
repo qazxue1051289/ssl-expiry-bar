@@ -1,9 +1,9 @@
-<bar protocol-version="0" version="1.0.4" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
-     category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，检测间隔可选（手动/6 小时/12 小时/每天/每周，默认每天），经 asicordx.com 免费 API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked on a selectable interval (manual/6h/12h/daily/weekly, default daily) via the free asicordx.com API."
+<bar protocol-version="0" version="1.0.5" id="ssl-expiry" title="SSL Expiry · SSL 证书到期"
+     category="developer" description="SSL 证书到期看板：最多监控 8 个域名证书，菜单栏显示最快到期天数，30 天内提醒、7 天内标红，检测间隔可选（手动/6 小时/12 小时/每天/每周，默认每天），经免费公开 SSL API 检测，域名列表只存本机。SSL certificate expiry monitor: up to 8 domains, days-left alerts within 30 and 7 days, checked on a selectable interval (manual/6h/12h/daily/weekly, default daily) via a free public SSL API."
      license="MIT" refresh="1h" material="solid" open-mode="window" window-style="standard"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiByeD0iNSIgZmlsbD0iIzBGNzY2RSIvPjxwYXRoIGQ9Ik05IDEwLjVWOGEzIDMgMCAwIDEgNiAwdjIuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iNyIgeT0iMTAuNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjcuNSIgcng9IjEuOCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTQuMiIgcj0iMS40IiBmaWxsPSIjMEY3NjZFIi8+PC9zdmc+">
   <permissions>
-    <network origin="https://asicordx.com" />
+    <network origin="https://sslcheck.nakayumc.com" />
   </permissions>
   <docs><![CDATA[SSL 证书到期 · SSL Expiry — 别让证书悄悄过期。
 
@@ -11,23 +11,25 @@
 内改显剩余天数，如「SSL 12d」；7 天内托盘标红提醒。面板按紧急程度
 排序列出每个域名：状态点（绿=30 天以上、黄=30 天内、红=7 天内或
 检测失败）、到期日、颁发者、TLS 版本和剩余天数。检测经免费公开的
-asicordx.com 开发者 API（GET /api/dev/ssl）从法兰克福节点发起。
+SSL 检测 API（sslcheck.nakayumc.com 的 GET /api/v1/check）发起：
+由检测节点连接域名的 443 端口，读取服务器实际出示的证书。
 检测间隔可选：面板里选手动、6 小时、12 小时、每天或每周
 （默认每天）；点面板右上角「刷新」或托盘菜单「立即检测」可马上测。
 
 设置：在面板点「+ 添加域名」，填域名即可（如 example.com，粘贴
 完整网址也会自动取域名），最多 8 个；每行右侧「编辑」改域名，「删除」需再确认一次。检测失败时保留上次结果并标注，不会把剩余天数清掉。自带
-4 个示例域名（asicordx.com、gj.asicordx.com、tool.asicordx.com、
-iflash.asicordx.com），删掉换成自己的即可。域名列表只存在本机
+4 个示例域名（example.com、github.com、baidu.com、
+wikipedia.org），删掉换成自己的即可。旧版本已存的示例域名不会被
+强制替换，仍在列表里，删掉即可。域名列表只存在本机
 看板存储里，不上传；无需账号和 Key。
 
-权限：只声明一个网络权限 https://asicordx.com，检测请求只发往
-这个域名。
+权限：只声明一个网络权限 https://sslcheck.nakayumc.com，检测请求
+只发往这个域名；你要检测的域名会随请求发给该 API。
 
 注意事项：
-- 检测读的是法兰克福节点访问 443 端口拿到的证书；走 CDN 的站点
+- 检测读的是检测节点访问 443 端口拿到的证书；走 CDN 的站点
   看到的是边缘证书，不是源站证书。
-- 公开 API 有免费额度；8 个域名默认每天一次，远在额度内（最短间隔 6 小时也足够）。
+- 公开 API 有免费额度（每 IP 20 次/分钟、500 次/天）；8 个域名默认每天一次，远在额度内（最短间隔 6 小时也足够）。
 
 ---
 
@@ -39,40 +41,47 @@ the days left, e.g. "SSL 12d", and within 7 days it raises a tray
 warning. The panel lists each domain sorted by urgency: status dot
 (green = over 30 days, amber = within 30, red = within 7 or check
 failed), expiry date, issuer, TLS version and days left. Checks run
-through the free public asicordx.com developer API
-(GET /api/dev/ssl), measured from a Frankfurt node. The check
+through a free public SSL-check API (sslcheck.nakayumc.com,
+GET /api/v1/check): a checker node connects to the domain's port 443
+and reads the certificate the server actually presents. The check
 interval is selectable in the panel: manual, 6 hours, 12 hours,
 daily or weekly (default daily). Tap 刷新 in the
 panel or 立即检测 in the tray menu to check now.
 
 Setup: tap "+ 添加域名" in the panel and enter a domain (e.g.
 example.com; pasting a full URL works too, the host is extracted), up
-to 8 domains; 编辑 on a row changes the domain; 删除 asks to confirm. A failed check keeps the last good result, marked as such. Four example domains ship as
-samples — delete them and add yours. The list is stored only in this
+to 8 domains; 编辑 on a row changes the domain; 删除 asks to confirm. A failed check keeps the last good result, marked as such. Four example domains (example.com, github.com,
+baidu.com, wikipedia.org) ship as samples — delete them and add
+yours. Sample domains stored by older versions are not
+force-replaced; delete them yourself. The list is stored only in this
 dashboard's local storage and never uploaded. No key or account
 needed.
 
-Permissions: a single network permission for https://asicordx.com;
-check requests go only to that origin.
+Permissions: a single network permission for
+https://sslcheck.nakayumc.com; check requests go only to that
+origin, and the domains you check are sent to that API.
 
 Notes:
-- The check reads the certificate served on port 443 from Frankfurt,
+- The check reads the certificate served on port 443 to the checker
+  node,
   so it sees the public-facing (CDN edge) certificate, not your
   origin's.
-- The public API is rate-limited; 8 domains once a day (the default)
-  is far inside the free quota, and even the shortest 6-hour
-  interval is fine.]]></docs>
+- The public API is rate-limited (20/min and 500/day per IP);
+  8 domains once a day (the default) is far inside the free quota,
+  and even the shortest 6-hour interval is fine.]]></docs>
   <script apis="match-media localStorage"><![CDATA[
 // SSL Expiry · SSL 证书到期 for Metrix.Bar. MIT License.
-// Checks run through the free public asicordx.com SSL API
-// (GET /api/dev/ssl?host=...), measured from Frankfurt. Domain list is
-// local-only. No key, no account. Server IPs from the API are never shown.
+// Checks run through the free public SSL-check API at
+// sslcheck.nakayumc.com (GET /api/v1/check?host=...), which connects
+// to the domain's port 443 and reads the certificate actually served.
+// Domain list is local-only. No key, no account. Server IPs from the
+// API are never shown.
 
 const h = (type, props, ...children) =>
   ({type, props: props || {}, children: children.flat().filter(c => c != null && c !== false && c !== "")});
 
 const STORE_KEY = "ssl-expiry:v1";
-const API = "https://asicordx.com/api/dev/ssl?host=";
+const API = "https://sslcheck.nakayumc.com/api/v1/check?host=";
 const MAX_DOMAINS = 8;
 const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0F766E"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><rect x="7" y="10.5" width="10" height="7.5" rx="1.8" fill="#FFFFFF"/><circle cx="12" cy="14.2" r="1.4" fill="#0F766E"/></svg>`;
 const INTERVAL_OPTIONS = [
@@ -93,10 +102,10 @@ function shouldRun(s, now) {
 function uid() { return "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
 function sampleDomains() {
   return [
-    {id: uid(), host: "asicordx.com", sample: true},
-    {id: uid(), host: "gj.asicordx.com", sample: true},
-    {id: uid(), host: "tool.asicordx.com", sample: true},
-    {id: uid(), host: "iflash.asicordx.com", sample: true},
+    {id: uid(), host: "example.com", sample: true},
+    {id: uid(), host: "github.com", sample: true},
+    {id: uid(), host: "baidu.com", sample: true},
+    {id: uid(), host: "wikipedia.org", sample: true},
   ];
 }
 
@@ -122,12 +131,18 @@ let confirmDeleteId = null;
 let form = {host: ""};
 let formError = "";
 
-function parseIssuer(dn) {
-  if (!dn) return "";
-  const org = /organizationName=([^,]+)/.exec(dn);
-  const cn = /commonName=([^,]+)/.exec(dn);
-  if (org && cn && org[1] !== cn[1]) return org[1] + " · " + cn[1];
-  return (org && org[1]) || (cn && cn[1]) || dn;
+function parseIssuer(ep) {
+  if (!ep) return "";
+  const name = ep.issuer_name || {};
+  const org = Array.isArray(name.o) ? name.o[0] : name.o;
+  const cn = name.cn;
+  if (org && cn && org !== cn) return org + " · " + cn;
+  if (org || cn) return org || cn;
+  const dn = ep.issuer || "";
+  const o = /(?:^|,)\s*O=([^,]+)/.exec(dn);
+  const c = /(?:^|,)\s*CN=([^,]+)/.exec(dn);
+  if (o && c && o[1] !== c[1]) return o[1] + " · " + c[1];
+  return (o && o[1]) || (c && c[1]) || dn;
 }
 
 function fmtDate(raw) {
@@ -141,11 +156,16 @@ async function checkDomain(domain) {
   try {
     const resp = await fetch(API + encodeURIComponent(domain.host));
     const data = await resp.json();
-    if (!resp.ok || typeof data.days_left !== "number") {
+    // status ERROR (or no expiry at all) is a failed check; MISMATCH /
+    // INVALID still carry a real expiry, so they count as readings.
+    if (!resp.ok || data.status === "ERROR" || !data.earliest_not_after
+        || typeof data.min_days_remaining !== "number") {
       return {ok: false, error: data.error || ("HTTP " + resp.status)};
     }
-    return {ok: true, days: data.days_left, notAfter: fmtDate(data.not_after),
-      issuer: parseIssuer(data.issuer), protocol: data.protocol || ""};
+    const ep = (data.endpoints || []).find(e => e && e.issuer) || {};
+    return {ok: true, days: data.min_days_remaining,
+      notAfter: fmtDate(data.earliest_not_after),
+      issuer: parseIssuer(ep), protocol: ep.tls_version || ""};
   } catch (e) {
     return {ok: false, error: String(e && e.message || e)};
   }
@@ -345,7 +365,7 @@ export default {
             ? action("+ 添加域名", () => { showForm = true; $metrix.invalidate(); })
             : caption("已达上限 " + MAX_DOMAINS + " 个"),
         h("Divider", {orientation: "horizontal"}),
-        caption("法兰克福节点检测 · 间隔可选 · 30 天内标黄 / 7 天内标红 · 列表只存本机")),
+        caption("公开 API 检测 · 间隔可选 · 30 天内标黄 / 7 天内标红 · 列表只存本机")),
     };
   },
 };

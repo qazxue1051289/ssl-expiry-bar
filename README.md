@@ -21,13 +21,13 @@
 
 - **添加域名**：面板点「+ 添加域名」，填域名即可，如 `example.com` 或 `blog.example.com`；粘贴完整网址（如 `https://example.com/page`）也会自动取域名。最多 **8 个**域名，重复域名会被拒绝。
 - **删除域名**：每行右侧点「删除」。
-- **示例数据**：自带 4 个示例域名（asicordx.com、gj.asicordx.com、tool.asicordx.com、iflash.asicordx.com），行尾标有「示例」，删掉换成自己的即可。
+- **示例数据**：自带 4 个示例域名（example.com、github.com、baidu.com、wikipedia.org），行尾标有「示例」，删掉换成自己的即可。旧版本已存的示例域名不会被强制替换，升级后仍在列表里，删掉即可。
 - **数据存储**：域名列表和最近一次检测结果只存在本机看板存储（localStorage）里，不上传到任何服务器。
 
 ## 数据源与权限
 
-- **数据源**：检测经免费公开的 [asicordx.com 开发者 API](https://asicordx.com/dev/api.html) `GET /api/dev/ssl?host=…` 发起，由法兰克福节点连接域名的 443 端口读取证书，返回到期日、剩余天数、颁发者和 TLS 版本。不用 Key、不用账号。
-- **权限**：`.bar` 只声明一个网络权限 `https://asicordx.com`，检测请求只发往这个域名；除此之外不访问文件、不读系统信息。
+- **数据源**：检测经免费公开的 SSL 检测 API（[sslcheck.nakayumc.com](https://sslcheck.nakayumc.com/en/api) `GET /api/v1/check?host=…`）发起，由检测节点连接域名的 443 端口读取服务器实际出示的证书，返回到期日、剩余天数、颁发者和 TLS 版本。不用 Key、不用账号；你要检测的域名会随请求发给该 API。
+- **权限**：`.bar` 只声明一个网络权限 `https://sslcheck.nakayumc.com`，检测请求只发往这个域名；除此之外不访问文件、不读系统信息。
 
 ## 刷新与菜单栏规则
 
@@ -37,15 +37,17 @@
 
 ## 注意事项
 
-- 检测读的是法兰克福节点访问 443 端口拿到的证书；走 CDN 的站点看到的是边缘证书，不是源站证书。源站证书单独续期的话，这里看不到。
+- 检测读的是检测节点访问 443 端口拿到的证书；走 CDN 的站点看到的是边缘证书，不是源站证书。源站证书单独续期的话，这里看不到。
 - 只查 443 端口的标准 TLS 证书；非标准端口或内网证书查不了。
-- 公开 API 有免费额度限制；8 个域名默认每天一次，远在额度内（最短间隔 6 小时也足够）。
+- 公开 API 有免费额度限制（每 IP 20 次/分钟、500 次/天）；8 个域名默认每天一次，远在额度内（最短间隔 6 小时也足够）。
 
 ## 许可
 
 MIT
 
 ---
+
+**v1.0.5**：示例域名换通用域名（example.com、github.com、baidu.com、wikipedia.org）；检测改走免费公开 SSL 检测 API（sslcheck.nakayumc.com），权限域名同步更换；旧版本已存示例不强制迁移。
 
 **v1.0.4**：检测间隔可选（手动/6 小时/12 小时/每天/每周，默认每天）；新图标（teal 底白锁）；面板标题旁显示图标，「刷新」按钮加大。
 
@@ -74,13 +76,13 @@ Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once listed, or d
 
 - **Add a domain**: tap "+ 添加域名" in the panel and enter a domain like `example.com` or `blog.example.com`; pasting a full URL (e.g. `https://example.com/page`) works too, the host is extracted. Up to **8 domains**; duplicates are rejected.
 - **Remove a domain**: tap 删除 on its row.
-- **Sample data**: ships with four example domains (asicordx.com, gj.asicordx.com, tool.asicordx.com, iflash.asicordx.com) marked 示例 — delete them and add your own.
+- **Sample data**: ships with four example domains (example.com, github.com, baidu.com, wikipedia.org) marked 示例 — delete them and add your own. Sample domains stored by older versions are not force-replaced on upgrade; delete them yourself.
 - **Storage**: your domain list and the latest results live only in the dashboard's local storage, never uploaded.
 
 ### Data source & permissions
 
-- **Data source**: checks run through the free public [asicordx.com developer API](https://asicordx.com/dev/api.html) (`GET /api/dev/ssl?host=…`); a Frankfurt node connects to the domain's port 443 and reads the certificate, returning expiry date, days left, issuer and TLS version. No key or account.
-- **Permissions**: the `.bar` declares a single network permission, `https://asicordx.com`; check requests go only to that origin. No file or system access.
+- **Data source**: checks run through a free public SSL-check API ([sslcheck.nakayumc.com](https://sslcheck.nakayumc.com/en/api), `GET /api/v1/check?host=…`); a checker node connects to the domain's port 443 and reads the certificate the server actually presents, returning expiry date, days left, issuer and TLS version. No key or account; the domains you check are sent to that API.
+- **Permissions**: the `.bar` declares a single network permission, `https://sslcheck.nakayumc.com`; check requests go only to that origin. No file or system access.
 
 ### Refresh & menu-bar rules
 
@@ -90,9 +92,9 @@ Install from [Awesome.Metrix.Bar](https://awesome.metrix.bar/) once listed, or d
 
 ### Notes
 
-- The check reads the certificate served on port 443 from Frankfurt, so for CDN-fronted sites it sees the public edge certificate, not the origin's. If your origin certificate renews separately, it won't show here.
+- The check reads the certificate served on port 443 to the checker node, so for CDN-fronted sites it sees the public edge certificate, not the origin's. If your origin certificate renews separately, it won't show here.
 - Only standard TLS on port 443 is checked; non-standard ports and internal certificates can't be read.
-- The public API is rate-limited; 8 domains once a day (the default) stays far inside the free quota, and even the shortest 6-hour interval is fine.
+- The public API is rate-limited (20/min and 500/day per IP); 8 domains once a day (the default) stays far inside the free quota, and even the shortest 6-hour interval is fine.
 
 ### License
 
